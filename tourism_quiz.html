@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turizm Iqtisodiyoti - 200 Ta Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .start-screen, .quiz-screen, .results-screen {
+            display: none;
+        }
+
+        .start-screen.active, .quiz-screen.active, .results-screen.active {
+            display: block;
+        }
+
+        /* START SCREEN */
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* QUIZ SCREEN */
+        .progress-bar {
+            background: var(--border);
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.05em;
+            background: white;
+        }
+
+        .option:hover:not(.correct):not(.incorrect) {
+            border-color: var(--primary);
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .option input {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            cursor: default;
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background: #fef2f2;
+            cursor: default;
+        }
+
+        .answer-explanation {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .answer-explanation.show {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .answer-explanation h4 {
+            color: var(--success);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .answer-explanation h4::before {
+            content: "✓";
+            font-size: 1.3em;
+        }
+
+        .answer-explanation p {
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* RESULTS SCREEN */
+        .results-screen {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .score-circle.grade-a {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .score-circle.grade-b {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .score-circle.grade-c {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .score-circle.grade-f {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .score-number {
+            font-size: 3.5em;
+            line-height: 1;
+        }
+
+        .score-text {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .result-stat.correct {
+            border-left-color: var(--success);
+        }
+
+        .result-stat.incorrect {
+            border-left-color: var(--danger);
+        }
+
+        .result-stat .value {
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .result-stat.correct .value {
+            color: var(--success);
+        }
+
+        .result-stat.incorrect .value {
+            color: var(--danger);
+        }
+
+        .result-stat .label {
+            color: #666;
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+
+            .score-number {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✈️ TURIZM IQTISODIYOTI</h1>
+            <p>200 ta test - O'z bilimingizni sinab ko'ring!</p>
+        </header>
+
+        <div class="quiz-container">
+            <!-- START SCREEN -->
+            <div class="start-screen active">
+                <h2>Testni boshlashga tayyormisiz?</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="number">200</div>
+                        <div class="label">Test savoli</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">4</div>
+                        <div class="label">Variant</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">∞</div>
+                        <div class="label">Urinishlar</div>
+                    </div>
+                </div>
+                <button class="start-btn" onclick="startQuiz()">TESTNI BOSHLASH 🚀</button>
+            </div>
+
+            <!-- QUIZ SCREEN -->
+            <div class="quiz-screen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-counter">
+                    Savol <span id="currentQuestion">1</span> / <span id="totalQuestions">200</span>
+                </div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="answer-explanation" id="answerExplanation">
+                    <h4 id="explanationTitle">To'g'ri Javob:</h4>
+                    <p id="explanationText"></p>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn" disabled>← Orqaga</button>
+                    <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Keyingisi →</button>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div class="results-screen">
+                <h2 style="margin-bottom: 30px;">Testni tugatdingiz! 🎉</h2>
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-number" id="scoreNumber">0%</div>
+                    <div class="score-text" id="scoreGrade">Grade</div>
+                </div>
+                <div class="results-stats">
+                    <div class="result-stat correct">
+                        <div class="value" id="correctCount">0</div>
+                        <div class="label">To'g'ri Javoblar</div>
+                    </div>
+                    <div class="result-stat incorrect">
+                        <div class="value" id="incorrectCount">0</div>
+                        <div class="label">Noto'g'ri Javoblar</div>
+                    </div>
+                </div>
+                <button class="restart-btn" onclick="restartQuiz()">QAYTA BOSHLASH 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 200 ta turizm iqtisodiyoti savollari - javoblar bilan
+        const questions = [
+            { question: "Turizmning multiplikativ ta'siri nimani anglatadi?", options: ["Faqat mehmonxonalar daromadini oshirishni", "Turizm daromadining boshqa tarmoqlarga ham ta'sir etishni", "Soliq yukining ortishini", "Turistlar sonining kamayishini"], correct: 1 },
+            { question: "Jahon miqyosida turizmni muvofiqlashtiruvchi tashkilot:", options: ["World Trade Organization", "UNESCO", "World Tourism Organization", "International Monetary Fund"], correct: 2 },
+            { question: "Turizmning eksport xususiyati nimada namoyon bo'ladi?", options: ["Tovarlar chetga chiqariladi", "Xizmat mamlakat ichida ko'rsatiladi, lekin valyuta tashqaridan keladi", "Import oshadi", "Subsidiyalar ko'payadi"], correct: 1 },
+            { question: "Turizmning ijtimoiy ahamiyati qaysi omil orqali kuchliroq namoyon bo'ladi?", options: ["Valyuta kursi orqali", "Bandlikni oshirish orqali", "Inflyatsiya orqali", "Kredit stavkasi orqali"], correct: 1 },
+            { question: "Turizmning jahon YAIMdagi ulushi o'sishi nimani bildiradi?", options: ["Sanoatning pasayishini", "Xizmatlar sektorining kuchayishini", "Qishloq xo'jaligining rivojlanishini", "Import qisqarishini"], correct: 1 },
+            { question: "Turizmning ijobiy tashqi samarasi:", options: ["Atrof-muhitning buzilishi", "Transport tirbandligi", "Infratuzilmaning yaxshilanishi", "Narxlarning oshishi"], correct: 2 },
+            { question: "Turizm rivojlangan davlat:", options: ["Saudi Arabia", "France", "Mongolia", "Nepal"], correct: 1 },
+            { question: "Turizmning to'lov balansiga ta'siri:", options: ["Importni oshiradi", "Xizmatlar eksportini oshiradi", "Sanoatni kamaytiradi", "Pul massasini qisqartiradi"], correct: 1 },
+            { question: "Turizmning demografik ta'siri:", options: ["Migratsiyani rag'batlantiradi", "Valyutani kamaytiradi", "Soliqni oshiradi", "Kreditni kamaytiradi"], correct: 0 },
+            { question: "Turizm globalizatsiyaning qaysi ko'rinishidir?", options: ["Moliyaviy", "Madaniy va iqtisodiy integratsiya", "Harbiy", "Siyosiy izolyatsiya"], correct: 1 },
+            { question: "Turizm mahsulotining asosiy xususiyati:", options: ["Saqlab bo'ladi", "Ombarda yig'iladi", "Xizmat ko'rinishida iste'mol bilan bir vaqtda yaratiladi", "Faqat eksport qilinadi"], correct: 2 },
+            { question: "Turizm talabiga eng katta ta'sir qiluvchi omil:", options: ["Iqlim", "Aholi daromadi", "Yer maydoni", "Tabiiy resurs"], correct: 1 },
+            { question: "Turizmda mavsumiylik nimaga olib keladi?", options: ["Doimiy daromad", "Bandlikning notekisligi", "Narxlar barqarorligi", "Soliq kamayishi"], correct: 1 },
+            { question: "Turizm taklifi tarkibiga kirmaydi:", options: ["Transport", "Mehmonxona", "Sanoat korxonasi", "Ekskursiya xizmati"], correct: 2 },
+            { question: "Turizmda narx shakllanishiga ta'sir qilmaydi:", options: ["Talab", "Taklif", "Raqobat", "Yerning aylanish tezligi"], correct: 3 },
+            { question: "Turizm xizmatlari bozori qanday bozor turiga yaqin?", options: ["Mukammal raqobat", "Monopoliya", "Monopolistik raqobat", "Natural xo'jalik"], correct: 2 },
+            { question: "Turizmda investitsiya samaradorligi oshadi, agar:", options: ["Infratuzilma rivojlansa", "Talab kamayса", "Valyuta cheklansa", "Soliq oshsa"], correct: 0 },
+            { question: "Turizmda qo'shilgan qiymat nimani bildiradi?", options: ["Yangi yaratilgan qiymat", "Import hajmi", "Kredit miqdori", "Subsidiyalar"], correct: 0 },
+            { question: "Turizmning elastikligi yuqori bo'lsa:", options: ["Talab narxga sezgir", "Talab o'zgarmaydi", "Taklif o'zgarmaydi", "Raqobat yo'q"], correct: 0 },
+            { question: "Turizmda klaster yondashuvi nimani ta'minlaydi?", options: ["Izolyatsiya", "Tarmoqlararo integratsiya", "Monopoliyani", "Soliq oshishini"], correct: 1 },
+            { question: "O'zbekistonda turizmni rivojlantirish konsepsiyasi qabul qilingan:", options: ["2005", "2010", "2019", "1995"], correct: 2 },
+            { question: "O'zbekiston turizm brendi sifatida mashhur shahar:", options: ["Tashkent", "Samarkand", "Nukus", "Termez"], correct: 1 },
+            { question: "Bukhara turizmda qaysi yo'nalishda mashhur?", options: ["Ekoturizm", "Ziyorat va tarixiy turizm", "Tog' turizmi", "Sport turizmi"], correct: 1 },
+            { question: "Khiva qaysi obyekt bilan mashhur?", options: ["Minorai Kalon", "Ichan qal'a", "Registon", "Ark"], correct: 1 },
+            { question: "Shahrisabz kimning vatani?", options: ["Al-Xorazmiy", "Amir Temur", "Beruniy", "Ulug'bek"], correct: 1 },
+            { question: "Turizmning O'zbekistonda asosiy iqtisodiy vazifasi:", options: ["Importni oshirish", "Valyuta tushumini ko'paytirish", "Soliqni kamaytirish", "Qishloq xo'jaligini qisqartirish"], correct: 1 },
+            { question: "O'zbekistonda turizmni boshqaruvchi davlat organi:", options: ["Ministry of Economy and Finance of Uzbekistan", "Tourism Committee of Uzbekistan", "Central Bank of Uzbekistan", "State Tax Committee of Uzbekistan"], correct: 1 },
+            { question: "Turizm O'zbekistonda qaysi hududda tog' turizmi rivojlangan?", options: ["Bukhara", "Samarkand", "Tashkent", "Urgench"], correct: 2 },
+            { question: "Turizmning hududiy rivojlanishga ta'siri:", options: ["Nomutanosiblikni kuchaytiradi", "Hududiy daromadni oshiradi", "Ishsizlikni oshiradi", "Migratsiyani kamaytiradi"], correct: 1 },
+            { question: "O'zbekistonda ziyorat turizmi rivojlanishiga sabab:", options: ["Dengiz mavjudligi", "Muqaddas qadamjolar mavjudligi", "Sanoat zonalari", "O'rmonlar"], correct: 1 },
+            { question: "Turizmning bilvosita (indirekt) iqtisodiy samarasi qaysi tarmoqqa eng ko'p ta'sir ko'rsatadi?", options: ["Harbiy sanoatga", "Transport va savdo sohasiga", "Og'ir metallurgiyaga", "Konchilikka"], correct: 1 },
+            { question: "Turizm daromadlari oshishi ichki iste'mol bozoriga qanday ta'sir qiladi?", options: ["Qisqaradi", "O'zgarmaydi", "Kengayadi", "Barter tizimiga o'tadi"], correct: 2 },
+            { question: "Turizm sohasiga investitsiyalar ko'payishi bandlik darajasiga qanday ta'sir qiladi?", options: ["Ishsizlikni oshiradi", "Yangi ish o'rinlari yaratadi", "Mehnat migratsiyasini to'xtatadi", "Faqat mavsumiy ishni kamaytiradi"], correct: 1 },
+            { question: "Turizmning asosiy resurs bazasini nima tashkil etadi?", options: ["Foydali qazilmalar", "Rekreatsion va madaniy resurslar", "Og'ir sanoat korxonalari", "Harbiy infratuzilma"], correct: 1 },
+            { question: "Agar turizm talabining narx elastikligi yuqori bo'lsa, narx oshganda nima yuz beradi?", options: ["Talab o'zgarmaydi", "Talab keskin kamayadi", "Taklif kamayadi", "Import oshadi"], correct: 1 },
+            { question: "Turizm infratuzilmasiga quyidagilardan qaysi biri kiradi?", options: ["Zavod va fabrikalar", "Yo'llar, mehmonxonalar va transport", "Konlar", "Qishloq xo'jaligi yerlari"], correct: 1 },
+            { question: "Turizmda inson kapitalining yuqori bo'lishi nimani ta'minlaydi?", options: ["Soliq yukining ortishini", "Xizmat sifati va raqobatbardoshlikni oshirishni", "Mavsumiylikni kuchaytirishni", "Narxlarning keskin oshishini"], correct: 1 },
+            { question: "Turizm iqtisodiyotning qaysi sektoriga kiradi?", options: ["Birlamchi sektor", "Ikkilamchi sektor", "Xizmatlar (uchlamchi) sektori", "Harbiy sektor"], correct: 2 },
+            { question: "Turizmning barqaror rivojlanishi uchun asosiy talab nima?", options: ["Narxlarni sun'iy oshirish", "Ekologik muvozanatni saqlash", "Importni cheklash", "Monopoliyani kuchaytirish"], correct: 1 },
+            { question: "Turizm daromadining asosiy manbai nima?", options: ["Davlat subsidiyalari", "Turistlarning xarajatlari", "Kredit mablag'lari", "Jarimalar"], correct: 1 },
+            { question: "Turizm eksporti qanday shaklda amalga oshadi?", options: ["Tovar eksporti", "Xom ashyo eksporti", "Xizmat eksporti", "Kapital eksporti"], correct: 2 },
+            { question: "Turizm rivojlanishi mamlakatning xalqaro imijiga qanday ta'sir qiladi?", options: ["Salbiy ta'sir ko'rsatadi", "Ta'sir qilmaydi", "Milliy brendni kuchaytiradi", "Izolyatsiyani kuchaytiradi"], correct: 2 },
+            { question: "Davlatning turizm sohasidagi asosiy roli nimadan iborat?", options: ["To'liq monopoliyalash", "Tartibga solish va qo'llab-quvvatlash", "Xususiy sektorni cheklash", "Narxlarni qat'iy belgilash"], correct: 1 },
+            { question: "Turizmning iqtisodiy samaradorligi qaysi ko'rsatkichlar bilan baholanadi?", options: ["Aholi soni bilan", "Valyuta tushumi va YAIMdagi ulushi bilan", "Yer maydoni bilan", "Harbiy xarajatlar bilan"], correct: 1 },
+            { question: "Turizm talabining shakllanishida asosiy rag'batlantiruvchi omil qaysi?", options: ["Soliq yukining oshishi", "Bo'sh vaqt va aholi daromadi", "Ishlab chiqarish hajmi", "Davlat qarzi"], correct: 1 },
+            { question: "Turizm hududiy rivojlanishga qanday ta'sir ko'rsatadi?", options: ["Hududlararo tafovutni oshiradi", "Hududiy ixtisoslashuv va rivojlanishni rag'batlantiradi", "Qishloq xo'jaligini qisqartiradi", "Migratsiyani to'xtatadi"], correct: 1 },
+            { question: "Turizm klasterining asosiy ustunligi nimada?", options: ["Raqobatni kamaytirish", "Raqobatbardoshlikni oshirish", "Narxlarni sun'iy ko'tarish", "Importni ko'paytirish"], correct: 1 },
+            { question: "Turizm sohasining asosiy iqtisodiy xavfi qaysi?", options: ["Diversifikatsiya", "Mavsumiylik", "Innovatsiya", "Integratsiya"], correct: 1 },
+            { question: "Turizm orqali madaniyatlararo aloqalar qanday o'zgaradi?", options: ["Cheklanadi", "Kuchayadi", "Yo'qoladi", "Izolyatsiyalanadi"], correct: 1 },
+            { question: "O'zbekistonda turizmni rivojlantirishning strategik maqsadi nima?", options: ["Faqat ichki turizmni rivojlantirish", "Xalqaro turizm markaziga aylanish", "Sanoatni qisqartirish", "Importni oshirish"], correct: 1 },
+            { question: "Aholi real daromadining oshishi turizm talabiga qanday ta'sir qiladi?", options: ["Kamaytiradi", "O'zgartirmaydi", "Oshirishga moyil qiladi", "Taklifni qisqartiradi"], correct: 2 },
+            { question: "Turizm talabi ko'proq qaysi toifa tovarlar guruhiga kiradi?", options: ["Zaruriy tovar", "Past sifatli tovar", "Normal va hashamat tovar", "O'rinbosarsiz tovar"], correct: 2 },
+            { question: "Valyuta kursining qadrsizlanishi (milliy valyuta zaiflashuvi) kiruvchi turizmga qanday ta'sir qiladi?", options: ["Kamaytiradi", "Oshirishga moyil qiladi", "Ta'sir qilmaydi", "Taklifni oshiradi"], correct: 1 },
+            { question: "Siyosiy barqarorlik turizm talabiga qanday ta'sir ko'rsatadi?", options: ["Salbiy", "Ijobiy", "Bevosita emas", "Faqat taklifga ta'sir qiladi"], correct: 1 },
+            { question: "Turizm talabining mavsumiy tebranishi asosan nimaga bog'liq?", options: ["Soliq siyosatiga", "Iqlim va ta'til davrlariga", "Markaziy bank siyosatiga", "Import hajmiga"], correct: 1 },
+            { question: "Agar transport narxlari oshsa, turizm talabi qanday o'zgaradi?", options: ["Oshadi", "Kamayadi", "O'zgarmaydi", "Taklif ortadi"], correct: 1 },
+            { question: "Turizm xizmatlari o'rinbosariga misol:", options: ["Ichki tur o'rniga xorijiy tur", "Mehmonxona o'rniga restoran", "Samolyot o'rniga zavod", "Muzey o'rniga bank"], correct: 0 },
+            { question: "Turizm talabiga reklama qanday ta'sir qiladi?", options: ["Har doim kamaytiradi", "Ijobiy rag'batlantiradi", "Taklifni oshiradi", "Elastiklikni yo'q qiladi"], correct: 1 },
+            { question: "Aholining bo'sh vaqtining ko'payishi turizm talabiga qanday ta'sir qiladi?", options: ["Kamaytiradi", "O'zgartirmaydi", "Oshirishga moyil qiladi", "Taklifni kamaytiradi"], correct: 2 },
+            { question: "Pandemiya sharoitida turizm talabi:", options: ["Keskin oshadi", "Keskin kamayadi", "Barqaror qoladi", "Taklifga bog'liq bo'lmaydi"], correct: 1 },
+            { question: "Talab elastikligi 1 dan katta bo'lsa, u:", options: ["Noelastik", "Birlik elastik", "Elastik", "Mutlaqo noelastik"], correct: 2 },
+            { question: "Turizm talabi narxga odatda qanday?", options: ["Mutlaqo noelastik", "Past elastik", "Yuqori elastik", "O'zgarmas"], correct: 2 },
+            { question: "Daromad elastikligi 1 dan katta bo'lsa, turizm qanday tovar hisoblanadi?", options: ["Zaruriy", "Past sifatli", "Hashamat", "O'rinbosarsiz"], correct: 2 },
+            { question: "Agar narx 10% oshib, talab 20% kamaygan bo'lsa, elastiklik koeffitsienti:", options: ["0.5", "1", "2", "10"], correct: 2 },
+            { question: "Turizm talabining yuqori elastikligi nimani bildiradi?", options: ["Narx o'zgarishiga sezgirlik", "Daromadga bog'liq emaslik", "Taklif barqarorligi", "Raqobat yo'qligi"], correct: 0 },
+            { question: "O'rinbosar xizmatlar ko'payishi talab elastikligini:", options: ["Kamaytiradi", "Oshirishga moyil qiladi", "O'zgartirmaydi", "Nolga tenglashtiradi"], correct: 1 },
+            { question: "Qisqa muddatda turizm talabi:", options: ["Elastikroq", "Noelastikroq", "O'zgarmaydi", "Taklifga teng"], correct: 1 },
+            { question: "Talab elastikligi yuqori bo'lgan bozorda narxni oshirish:", options: ["Daromadni oshiradi", "Umumiy tushumni kamaytiradi", "Ta'sir qilmaydi", "Taklifni oshiradi"], correct: 1 },
+            { question: "Turizm talabining kesishma elastikligi nimani bildiradi?", options: ["Soliq ta'sirini", "O'rinbosar yoki to'ldiruvchi xizmat ta'sirini", "Taklif hajmini", "Inflyatsiyani"], correct: 1 },
+            { question: "Turizm talabining daromad elastikligi manfiy bo'lsa:", options: ["Normal tovar", "Past sifatli tovar", "Hashamat", "Mutlaqo elastik"], correct: 1 },
+            { question: "Turizm taklifining asosiy elementi:", options: ["Ishlab chiqarish quvvati", "Rekreatsion resurslar", "Konlar", "Qishloq xo'jaligi"], correct: 1 },
+            { question: "Investitsiya oshishi turizm taklifiga qanday ta'sir qiladi?", options: ["Kamaytiradi", "Oshirishga moyil qiladi", "O'zgartirmaydi", "Talabni kamaytiradi"], correct: 1 },
+            { question: "Soliq yukining oshishi taklifni:", options: ["Oshiradi", "Qisqartiradi", "O'zgartirmaydi", "Elastik qiladi"], correct: 1 },
+            { question: "Texnologik taraqqiyot turizm taklifiga qanday ta'sir qiladi?", options: ["Kamaytiradi", "Oshiradi", "O'zgartirmaydi", "Faqat talabga ta'sir qiladi"], correct: 1 },
+            { question: "Tabiiy ofatlar turizm taklifini:", options: ["Oshiradi", "Qisqartiradi", "O'zgartirmaydi", "Elastik qiladi"], correct: 1 },
+            { question: "Davlat subsidiyasi taklifni:", options: ["Qisqartiradi", "Rag'batlantiradi", "O'zgartirmaydi", "Talabni kamaytiradi"], correct: 1 },
+            { question: "Infratuzilma rivojlanishi taklifni:", options: ["Kengaytiradi", "Qisqartiradi", "O'zgartirmaydi", "Talabga ta'sir qilmaydi"], correct: 0 },
+            { question: "Resurslar narxining oshishi taklifni:", options: ["Oshiradi", "Qisqartiradi", "Barqaror qiladi", "Elastik qiladi"], correct: 1 },
+            { question: "Raqobatchilar sonining oshishi taklifni:", options: ["Qisqartiradi", "Kengaytiradi", "O'zgartirmaydi", "Talabni oshiradi"], correct: 1 },
+            { question: "Litsenziya cheklovlari taklifni:", options: ["Oshiradi", "Cheklaydi", "Elastik qiladi", "Barqarorlashtiradi"], correct: 1 },
+            { question: "Taklif elastikligi yuqori bo'lsa:", options: ["Narx o'zgarishiga sezgir", "Narxga sezgir emas", "Taklif o'zgarmaydi", "Talabga bog'liq emas"], correct: 0 },
+            { question: "Qisqa muddatda turizm taklifi:", options: ["Elastik", "Noelastik", "Mutlaqo elastik", "Cheksiz elastik"], correct: 1 },
+            { question: "Uzoq muddatda taklif:", options: ["Noelastik", "Elastikroq", "O'zgarmaydi", "Nol"], correct: 1 },
+            { question: "Mehmonxona xonalar soni qisqa muddatda:", options: ["Tez o'zgaradi", "O'zgarmaydi", "Cheksiz oshadi", "Elastik bo'ladi"], correct: 1 },
+            { question: "Narx 15% oshib, taklif 30% oshsa, elastiklik:", options: ["0.5", "1", "2", "15"], correct: 2 },
+            { question: "Taklif elastikligiga vaqt omili qanday ta'sir qiladi?", options: ["Ta'sir qilmaydi", "Uzoq muddatda oshiradi", "Qisqartiradi", "Nolga tenglashtiradi"], correct: 1 },
+            { question: "Turizmda kapital sig'imi yuqori bo'lsa, taklif:", options: ["Elastik", "Noelastik", "Mutlaqo elastik", "Cheksiz"], correct: 1 },
+            { question: "Taklif elastikligi 1 ga teng bo'lsa:", options: ["Noelastik", "Birlik elastik", "Elastik", "Nol"], correct: 1 },
+            { question: "Mavsumiy kurort hududlarida taklif qisqa muddatda:", options: ["Elastik", "Noelastik", "Cheksiz", "O'zgarmaydi"], correct: 1 },
+            { question: "Yangi mehmonxonalar qurilishi uzoq muddatda taklifni:", options: ["Cheklaydi", "Kengaytiradi", "O'zgartirmaydi", "Nolga tushiradi"], correct: 1 },
+            { question: "Taklifning kesishma elastikligi nimani bildiradi?", options: ["O'rinbosar resurs narxining ta'siri", "Soliq miqdorini", "Talab hajmini", "Daromadni"], correct: 0 },
+            { question: "Taklif elastikligi past bo'lsa, narx oshishi:", options: ["Hajmni sezilarli oshiradi", "Hajmni kam oshiradi", "Hajmni kamaytiradi", "Nol qiladi"], correct: 1 },
+            { question: "Turizm taklifining elastikligi yuqori bo'lishi uchun:", options: ["Resurslar erkin ko'chishi kerak", "Soliq yuqori bo'lishi kerak", "Raqobat bo'lmasligi kerak", "Monopoliya bo'lishi kerak"], correct: 0 },
+            { question: "Kadrlar yetishmasligi taklif elastikligini:", options: ["Oshiradi", "Kamaytiradi", "O'zgartirmaydi", "Cheksiz qiladi"], correct: 1 },
+            { question: "Turizm xizmatlari saqlanmasligi taklifni:", options: ["Elastik qiladi", "Noelastik qiladi", "Cheksiz elastik qiladi", "O'zgartirmaydi"], correct: 1 },
+            { question: "Davlat investitsiyasi uzoq muddatda taklifni:", options: ["Kengaytiradi", "Qisqartiradi", "O'zgartirmaydi", "Nolga tushiradi"], correct: 0 },
+            { question: "Taklif elastikligi 0 ga teng bo'lsa:", options: ["Mutlaqo elastik", "Mutlaqo noelastik", "Birlik elastik", "Elastik"], correct: 1 },
+            { question: "Turizmda yuqori doimiy xarajatlar taklifni:", options: ["Elastik qiladi", "Noelastik qiladi", "Cheksiz qiladi", "O'zgartirmaydi"], correct: 1 },
+            { question: "Uzoq muddatda taklif elastikligi oshishining asosiy sababi:", options: ["Narx qat'iyligi", "Ishlab chiqarish omillarining moslashuvi", "Talabning kamayishi", "Soliqning oshishi"], correct: 1 },
+            { question: "Iqtisodiy ko'rsatkichlarning asosiy vazifasi nima?", options: ["Faqat statistik ma'lumot yig'ish", "Qaror qabul qilish uchun tahliliy asos yaratish", "Soliq yig'ishni oshirish", "Narxlarni belgilash"], correct: 1 },
+            { question: "Makroiqtisodiy ko'rsatkichga misol:", options: ["Korxona foydasi", "Mahsulot tannarxi", "Yalpi ichki mahsulot (YAIM)", "Bir ishchining mehnat unumdorligi"], correct: 2 },
+            { question: "Nominal va real ko'rsatkichlar farqi nimada?", options: ["Real ko'rsatkich inflyatsiyani hisobga oladi", "Nominal inflyatsiyani hisobga oladi", "Ikkalasi bir xil", "Real faqat eksportni bildiradi"], correct: 0 },
+            { question: "Strukturaviy ko'rsatkich nimani bildiradi?", options: ["Dinamikani", "Tarkibiy nisbatni", "O'sishni", "Rentabellikni"], correct: 1 },
+            { question: "Agar korxona daromadi 200 mln, xarajatlari 150 mln bo'lsa, foyda:", options: ["50 mln", "350 mln", "150 mln", "200 mln"], correct: 0 },
+            { question: "Rentabellik formulasi:", options: ["Foyda / Xarajat × 100%", "Daromad – Xarajat", "Xarajat / Foyda", "Foyda × 100"], correct: 0 },
+            { question: "Mehnat unumdorligi nimani ko'rsatadi?", options: ["Ishchilar sonini", "Bir ishchiga to'g'ri keladigan mahsulot hajmini", "Xarajat miqdorini", "Soliq stavkasini"], correct: 1 },
+            { question: "Indeks usuli nimaga xizmat qiladi?", options: ["Mutlaq miqdorni topishga", "O'zgarish dinamikasini baholashga", "Soliq hisoblashga", "Kredit berishga"], correct: 1 },
+            { question: "Samaradorlik va natijaviylik o'rtasidagi farq:", options: ["Ikkalasi bir xil", "Samaradorlik – natija/xarajat nisbati", "Natijaviylik – xarajat", "Samaradorlik – daromad"], correct: 1 },
+            { question: "Xizmatlar sohasining YAIMdagi ulushi nimani bildiradi?", options: ["Sanoat hajmini", "Iqtisodiyot tarkibini", "Eksportni", "Importni"], correct: 1 },
+            { question: "Xizmatlar eksporti nimani anglatadi?", options: ["Tovar eksporti", "Chet elliklarga xizmat ko'rsatish", "Import hajmi", "Subsidiyalar"], correct: 1 },
+            { question: "Bandlik darajasi formulasi:", options: ["Ishsizlar / Aholi", "Ish bilan bandlar / Mehnat resurslari ×100%", "Ishchilar / Korxona", "Aholi / Ishchilar"], correct: 1 },
+            { question: "Xizmatlar sektorida qo'shilgan qiymat nimani bildiradi?", options: ["Tovar qiymatini", "Yangi yaratilgan qiymatni", "Importni", "Soliqni"], correct: 1 },
+            { question: "Agar xizmatlar hajmi 10% oshsa, bu nimani anglatadi?", options: ["Sanoat kamaygan", "Iqtisodiyot diversifikatsiyasi kuchaygan", "Soliq kamaygan", "Import oshgan"], correct: 1 },
+            { question: "Xizmatlar sohasida mehnat sig'imi yuqori bo'lsa:", options: ["Kapital kam ishlatiladi", "Ishchi kuchi ulushi yuqori", "Foyda nol", "Soliq past"], correct: 1 },
+            { question: "Xizmatlar sektorining asosiy xususiyati:", options: ["Saqlab bo'lishi", "Nomoddiyligi", "Ombarda yig'ilishi", "Eksport qilinmasligi"], correct: 1 },
+            { question: "Xizmatlar hajmining real o'sishi nimani bildiradi?", options: ["Narx oshishini", "Inflyatsiyasiz o'sishni", "Subsidiyani", "Kreditni"], correct: 1 },
+            { question: "Xizmatlar rentabelligi yuqori bo'lsa:", options: ["Xarajat katta", "Foyda yuqori", "Ishsizlik yuqori", "Soliq ko'p"], correct: 1 },
+            { question: "Xizmatlar sektorida investitsiya oshishi:", options: ["Taklifni kengaytiradi", "Talabni kamaytiradi", "Ishsizlikni oshiradi", "Narxni tushiradi"], correct: 0 },
+            { question: "Turizmning YAIMga qo'shgan hissasi nimani bildiradi?", options: ["Turizm daromadi ulushini", "Import hajmini", "Soliq stavkasini", "Kredit hajmini"], correct: 0 },
+            { question: "Turistlarning o'rtacha xarajati formulasi:", options: ["Umumiy daromad / Turistlar soni", "Xarajat × 100", "Turistlar / Daromad", "Foyda / Turist"], correct: 0 },
+            { question: "Turizm multiplikatori nimani ko'rsatadi?", options: ["Soliqni", "Daromadning boshqa tarmoqlarga ta'sirini", "Importni", "Kreditni"], correct: 1 },
+            { question: "Kiruvchi turizm valyuta tushumiga qanday ta'sir qiladi?", options: ["Kamaytiradi", "Oshirishga xizmat qiladi", "Ta'sir qilmaydi", "Soliqni kamaytiradi"], correct: 1 },
+            { question: "Mehmonxona bandlik koeffitsienti formulasi:", options: ["Band xonalar / Umumiy xonalar ×100%", "Foyda / Xarajat", "Daromad / Turist", "Xarajat / Xona"], correct: 0 },
+            { question: "Turizmda qo'shilgan qiymat yuqori bo'lsa:", options: ["Daromad yuqori", "Import yuqori", "Soliq past", "Ishsizlik ko'p"], correct: 0 },
+            { question: "Turizm eksporti shakli:", options: ["Tovar", "Xizmat", "Kapital", "Qimmatli qog'oz"], correct: 1 },
+            { question: "Turizm bandligi nimani bildiradi?", options: ["Turizmda ishlovchilar sonini", "Turistlar sonini", "Mehmonxonalar sonini", "Foydani"], correct: 0 },
+            { question: "Turizm rentabelligi oshsa:", options: ["Xarajat ko'payadi", "Foyda/xarajat nisbati oshadi", "Soliq kamayadi", "Talab kamayadi"], correct: 1 },
+            { question: "Turizmning hududiy daromadga ta'siri:", options: ["Nomutanosiblikni oshiradi", "Mahalliy iqtisodiyotni rag'batlantiradi", "Ishsizlikni oshiradi", "Soliqni kamaytiradi"], correct: 1 },
+            { question: "Investitsiya samaradorligi formulasi:", options: ["Foyda / Investitsiya", "Investitsiya / Foyda", "Daromad – Xarajat", "Xarajat / Daromad"], correct: 0 },
+            { question: "Agar loyiha 1 mlrd investitsiya bilan 1,3 mlrd daromad keltirsa, samaradorlik:", options: ["30%", "130%", "1,3%", "3%"], correct: 0 },
+            { question: "Payback period nimani bildiradi?", options: ["Foyda miqdorini", "Investitsiya qoplanish muddatini", "Soliq stavkasini", "Narxni"], correct: 1 },
+            { question: "Xarajatlarni kamaytirib, natijani saqlab qolish nimani oshiradi?", options: ["Tannarxni", "Samaradorlikni", "Soliqni", "Ishsizlikni"], correct: 1 },
+            { question: "Resurslardan oqilona foydalanish natijasi:", options: ["Past samaradorlik", "Yuqori samaradorlik", "Soliq oshishi", "Import oshishi"], correct: 1 },
+            { question: "Iqtisodiy samaradorlik ko'rsatkichi qaysi nisbat orqali aniqlanadi?", options: ["Natija / Xarajat", "Xarajat / Natija", "Daromad – Soliq", "Kredit – Foyda"], correct: 0 },
+            { question: "Samaradorlikni oshirish yo'li:", options: ["Xarajatni oshirish", "Innovatsiya joriy etish", "Soliqni oshirish", "Taklifni kamaytirish"], correct: 1 },
+            { question: "Kapital unumdorligi nimani bildiradi?", options: ["Kapital / Ishchi", "Natija / Kapital", "Ishchi / Kapital", "Xarajat / Kapital"], correct: 1 },
+            { question: "Agar xarajat 20% oshib, natija 10% oshsa, samaradorlik:", options: ["Oshadi", "Kamayadi", "O'zgarmaydi", "Nol"], correct: 1 },
+            { question: "Turizmda iqtisodiy samaradorlik oshishi:", options: ["Raqobatbardoshlikni oshiradi", "Soliqni kamaytiradi", "Ishsizlikni oshiradi", "Importni oshiradi"], correct: 0 },
+            { question: "Mehnat samaradorligi oshishi nimaga olib keladi?", options: ["Xarajat oshadi", "Bir ishchiga to'g'ri keladigan mahsulot oshadi", "Soliq oshadi", "Talab kamayadi"], correct: 1 },
+            { question: "Turizmda tannarxni pasaytirish:", options: ["Foydani kamaytiradi", "Rentabellikni oshiradi", "Soliqni oshiradi", "Talabni kamaytiradi"], correct: 0 },
+            { question: "Aylanma harakat modelida firmalardan uy xo'jaliklariga oqim nima?", options: ["Soliq", "Ish haqi va renta", "Import", "Subsidiyalar"], correct: 1 },
+            { question: "Ochiq iqtisodiyotda YAIM formulasi:", options: ["Y = C + I", "Y = C + I + G", "Y = C + I + G + (X − M)", "Y = C − I"], correct: 2 },
+            { question: "Agar jamg'arma investitsiyadan katta bo'lsa, natija:", options: ["Ishlab chiqarish oshadi", "Rejalashtirilmagan zahiralar ortadi", "Import oshadi", "Inflyatsiya yuz beradi"], correct: 1 },
+            { question: "Daromadlar usuli bo'yicha YAIM tarkibiga kiradi:", options: ["Amortizatsiya", "Transfer to'lovlar", "Ikkinchi qo'l savdo", "Aksiyalar savdosi"], correct: 0 },
+            { question: "Agar eksport 100, import 80 bo'lsa, sof eksport:", options: ["20", "−20", "180", "0"], correct: 0 },
+            { question: "Turizm xizmatlari aylanma harakatda qaysi oqimga kiradi?", options: ["Real oqim", "Moliyaviy oqim", "Kapital chiqimi", "Transfer"], correct: 0 },
+            { question: "Soliq oshishi aylanma harakatga qanday ta'sir qiladi?", options: ["Jamg'arma oshadi", "Iste'mol qisqaradi", "Investitsiya oshadi", "Eksport oshadi"], correct: 1 },
+            { question: "Aylanma modelda davlat sektori qo'shilganda qo'shimcha oqim:", options: ["Jamg'arma", "Soliq va davlat xarajatlari", "Import", "Dividend"], correct: 1 },
+            { question: "Turizm daromadi ko'payishi milliy daromadni:", options: ["Kamaytiradi", "Oshirishga moyil qiladi", "O'zgartirmaydi", "Inflyatsiyani kamaytiradi"], correct: 1 },
+            { question: "Jamg'arma ortishi qisqa muddatda talabni:", options: ["Oshirishga", "Kamaytirishga", "O'zgartirmaydi", "Eksportni oshiradi"], correct: 1 },
+            { question: "Investitsiya samaradorligi yuqori bo'lsa:", options: ["Kapital tez qoplanadi", "Zarar ko'p", "Soliq yuqori", "Talab past"], correct: 0 },
+            { question: "Samaradorlik ko'rsatkichlari qayerda qo'llaniladi?", options: ["Rejalashtirish va prognozlashda", "Faqat statistikada", "Faqat soliqda", "Faqat eksportda"], correct: 0 },
+            { question: "Turizm loyihasining iqtisodiy tahlili nimani aniqlaydi?", options: ["Valyuta kursini", "Loyiha foydaliligini", "Aholi sonini", "Iqlimni"], correct: 1 },
+            { question: "Resurs tejamkor texnologiya joriy etilishi:", options: ["Xarajatni oshiradi", "Samaradorlikni oshiradi", "Soliqni oshiradi", "Talabni kamaytiradi"], correct: 1 },
+            { question: "Samaradorlik va rentabellik o'rtasidagi bog'liqlik:", options: ["Mustaqil", "O'zaro bog'liq", "Qarama-qarshi", "Nol"], correct: 1 },
+            { question: "Turizmda iqtisodiy samaradorlikni oshirishning asosiy strategiyasi:", options: ["Narxni oshirish", "Innovatsiya va sifatni oshirish", "Ishchilarni qisqartirish", "Importni oshirish"], correct: 1 },
+            { question: "Ishlab chiqarish usulida YAIM nimaga teng?", options: ["Qo'shilgan qiymatlar yig'indisi", "Foyda yig'indisi", "Soliq yig'indisi", "Import yig'indisi"], correct: 0 },
+            { question: "Xarajatlar usulida YAIM tarkibiga kirmaydi:", options: ["Iste'mol", "Investitsiya", "Transfer to'lovlar", "Davlat xarajatlari"], correct: 2 },
+            { question: "Daromadlar usulida YAIM elementlari:", options: ["Ish haqi, renta, foiz, foyda", "Eksport", "Import", "Soliq stavkasi"], correct: 0 },
+            { question: "Nominal YAIM real YAIMdan katta bo'lsa:", options: ["Deflyatsiya", "Inflyatsiya mavjud", "Ishsizlik oshgan", "Eksport kamaygan"], correct: 1 },
+            { question: "YAIM deflyatori nimani o'lchaydi?", options: ["Narxlar umumiy darajasi", "Ishsizlik", "Investitsiya", "Soliq"], correct: 0 },
+            { question: "Agar real YAIM 5% oshsa, bu:", options: ["Narx oshgan", "Ishlab chiqarish hajmi oshgan", "Inflyatsiya oshgan", "Soliq oshgan"], correct: 1 },
+            { question: "Milliy daromad =", options: ["YAIM – amortizatsiya – bilvosita soliqlar", "YAIM + import", "YAIM – eksport", "YAIM + transfer"], correct: 0 },
+            { question: "Turizm eksporti YAIMda qayerda aks etadi?", options: ["Iste'molda", "Investitsiyada", "Sof eksportda", "Soliqda"], correct: 2 },
+            { question: "Agar C=500, I=200, G=150, X=100, M=50 bo'lsa, YAIM:", options: ["900", "950", "1000", "850"], correct: 0 },
+            { question: "Ikki marta hisoblashni oldini olish uchun:", options: ["Faqat yakuniy mahsulot hisoblanadi", "Oraliq mahsulot qo'shiladi", "Import qo'shiladi", "Transfer qo'shiladi"], correct: 0 },
+            { question: "Turizm mehmonxona xizmati qaysi usulda qo'shilgan qiymat sifatida aniqlanadi?", options: ["Ishlab chiqarish usuli", "Transfer usuli", "Monetar usul", "Kredit usuli"], correct: 0 },
+            { question: "Real YAIM hisoblashda asos:", options: ["Joriy narx", "Bazis yil narxi", "Kelajak narxi", "Import narxi"], correct: 1 },
+            { question: "Aholi jon boshiga YAIM nimani bildiradi?", options: ["Umumiy eksport", "O'rtacha farovonlik darajasi", "Soliq stavkasi", "Kredit hajmi"], correct: 1 },
+            { question: "Neoklassik o'sish nazariyasi asoschisi:", options: ["Robert Solow", "John Maynard Keynes", "Karl Marx", "Adam Smith"], correct: 0 },
+            { question: "Endogen o'sish nazariyasida asosiy omil:", options: ["Tabiiy resurs", "Texnologiya va bilim", "Yer maydoni", "Import"], correct: 1 },
+            { question: "Turizm iqtisodiy o'sishga qanday ta'sir qiladi?", options: ["Kapital oqimini jalb qiladi", "Faqat importni oshiradi", "Soliqni kamaytiradi", "Ishlab chiqarishni qisqartiradi"], correct: 0 },
+            { question: "Kapital jamg'arilishi o'sishga:", options: ["Salbiy", "Ijobiy", "Ta'sir qilmaydi", "Nol"], correct: 1 },
+            { question: "Inson kapitali oshishi:", options: ["Mehnat unumdorligini oshiradi", "Soliqni oshiradi", "Talabni kamaytiradi", "Importni oshiradi"], correct: 0 },
+            { question: "Turizm infratuzilmasi investitsiyasi:", options: ["Qisqa muddatli iste'mol", "Uzoq muddatli o'sish omili", "Transfer", "Soliq"], correct: 1 },
+            { question: "Diversifikatsiya o'sishga:", options: ["Barqarorlik beradi", "Xavfni oshiradi", "Talabni kamaytiradi", "Soliqni oshiradi"], correct: 0 },
+            { question: "Turizm eksportga yo'naltirilgan o'sish modeliga kiradi:", options: ["Ha", "Yo'q", "Qisman", "Nol"], correct: 0 },
+            { question: "Texnologik taraqqiyot o'sish sur'atini:", options: ["Tezlashtiradi", "Sekinlashtiradi", "O'zgartirmaydi", "Nol"], correct: 0 },
+            { question: "Barqaror o'sish nimani talab qiladi?", options: ["Ekologik muvozanat", "Soliq oshishi", "Import oshishi", "Kredit oshishi"], correct: 0 },
+            { question: "Turizmning ko'p tarmoqli ta'siri:", options: ["Multiplikativ", "Statik", "Nol", "Transfer"], correct: 0 },
+            { question: "O'sish va rivojlanish farqi:", options: ["O'sish – miqdoriy, rivojlanish – sifat", "Ikkalasi bir xil", "O'sish – sifat", "Rivojlanish – miqdor"], correct: 0 },
+            { question: "Turizm bandligi o'sishga:", options: ["Ijobiy", "Salbiy", "Ta'sir qilmaydi", "Nol"], correct: 0 },
+            { question: "Innovatsion siyosat o'sishni:", options: ["Rag'batlantiradi", "Cheklaydi", "O'zgartirmaydi", "Nol"], correct: 0 },
+            { question: "Rejalashtirilgan omillar qaysi?", options: ["Kapital, mehnat, texnologiya", "Iqlim", "Yer aylanishi", "Tasodif"], correct: 0 },
+            { question: "Turizm xarajatlari oshsa, milliy daromad:", options: ["Multiplikativ oshadi", "Kamayadi", "O'zgarmaydi", "Nol"], correct: 0 },
+            { question: "Importga moyillik multiplikatorni:", options: ["Oshirishga", "Kamaytirishga", "O'zgartirmaydi", "Nol"], correct: 1 },
+            { question: "Soliq oshishi multiplikatorni:", options: ["Oshiradi", "Kamaytiradi", "Nol", "O'zgartirmaydi"], correct: 1 },
+            { question: "Turizm investitsiyasi 100 mln, multiplikator 3 bo'lsa, daromad o'sishi:", options: ["100", "200", "300", "400"], correct: 2 },
+            { question: "Chegaraviy jamg'arma moyilligi oshsa:", options: ["Multiplikator kamayadi", "Oshadi", "O'zgarmaydi", "Nol"], correct: 1 },
+            { question: "Ochiq iqtisodiyotda multiplikator:", options: ["Yopiq iqtisodiyotdan katta", "Kichikroq", "Teng", "Nol"], correct: 1 },
+            { question: "Turizm multiplikatori yuqori bo'lishi uchun:", options: ["Mahalliy xarid ulushi yuqori", "Import yuqori", "Soliq yuqori", "Jamg'arma yuqori"], correct: 0 },
+            { question: "Keyns modeli qaysi iqtisodiyotni tahlil qiladi?", options: ["Qisqa muddatli", "Uzoq muddatli", "Statik", "Nol"], correct: 0 },
+            { question: "Turizm sun'iy yo'ldosh hisobi (TSA) maqsadi:", options: ["Turizmning YAIMga hissasini aniqlash", "Soliq yig'ish", "Importni oshirish", "Kredit berish"], correct: 0 },
+            { question: "TSA qaysi tashkilot tavsiyasiga asoslanadi?", options: ["World Tourism Organization", "World Bank", "World Trade Organization", "UNESCO"], correct: 0 },
+            { question: "Turizmga xos tarmoqlar:", options: ["Mehmonxona va transport", "Metallurgiya", "Konchilik", "Harbiy sanoat"], correct: 0 },
+            { question: "Ichki turizm xarajatlari TSAda:", options: ["Iste'mol sifatida", "Investitsiya", "Import", "Soliq"], correct: 0 },
+            { question: "Kiruvchi turizm TSAda:", options: ["Eksport xizmatlari", "Import", "Transfer", "Subsidiyalar"], correct: 0 },
+            { question: "TSA yordamida aniqlanadi:", options: ["Turizm bandligi", "Valyuta kursi", "Inflyatsiya", "Kredit hajmi"], correct: 0 },
+            { question: "Turizmning bevosita qo'shilgan qiymati:", options: ["Turizm korxonalarida yaratilgan qiymat", "Import", "Soliq", "Transfer"], correct: 0 },
+            { question: "Turizm hisobi mamlakat uchun zarur, chunki:", options: ["Sektor hissasini aniq baholaydi", "Soliqni oshiradi", "Importni oshiradi", "Kreditni kamaytiradi"], correct: 0 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let quizActive = false;
+
+        function startQuiz() {
+            quizActive = true;
+            document.querySelector('.start-screen').classList.remove('active');
+            document.querySelector('.quiz-screen').classList.add('active');
+            document.getElementById('totalQuestions').textContent = questions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Javob tushuntirmasini yashirish
+            document.getElementById('answerExplanation').classList.remove('show');
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionDiv.classList.add('selected');
+                }
+
+                optionDiv.innerHTML = `
+                    <input type="radio" name="option" value="${index}" ${userAnswers[currentQuestionIndex] === index ? 'checked' : ''}>
+                    <label style="flex: 1; text-align: left; cursor: pointer; margin: 0;">${option}</label>
+                `;
+
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            updateButtons();
+            updateProgressBar();
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            const question = questions[currentQuestionIndex];
+            
+            // Barcha variantlarni qayta yuklash va to'g'ri/noto'g'ri belgilash
+            const optionsContainer = document.getElementById('optionsContainer');
+            const optionDivs = optionsContainer.querySelectorAll('.option');
+            
+            optionDivs.forEach((optionDiv, i) => {
+                optionDiv.classList.remove('selected');
+                optionDiv.classList.remove('correct');
+                optionDiv.classList.remove('incorrect');
+                
+                if (i === question.correct) {
+                    optionDiv.classList.add('correct');
+                } else if (i === index && index !== question.correct) {
+                    optionDiv.classList.add('incorrect');
+                }
+            });
+            
+            // To'g'ri javobni ko'rsatish
+            showCorrectAnswer();
+        }
+
+        function showCorrectAnswer() {
+            const question = questions[currentQuestionIndex];
+            const explanation = document.getElementById('answerExplanation');
+            const explanationText = document.getElementById('explanationText');
+            
+            explanationText.textContent = `"${question.options[question.correct]}"`;
+            explanation.classList.add('show');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Tugatish ✓';
+            } else {
+                nextBtn.textContent = 'Keyingisi →';
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            let correctCount = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctCount++;
+                }
+            });
+
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            let gradeClass = 'grade-f';
+            let grade = 'F 📚';
+
+            if (percentage >= 90) {
+                gradeClass = 'grade-a';
+                grade = 'A+ 🌟';
+            } else if (percentage >= 80) {
+                gradeClass = 'grade-a';
+                grade = 'A 🎯';
+            } else if (percentage >= 70) {
+                gradeClass = 'grade-b';
+                grade = 'B 👍';
+            } else if (percentage >= 60) {
+                gradeClass = 'grade-c';
+                grade = 'C 📚';
+            }
+
+            document.getElementById('scoreCircle').className = `score-circle ${gradeClass}`;
+            document.getElementById('scoreNumber').textContent = percentage + '%';
+            document.getElementById('scoreGrade').textContent = grade;
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('incorrectCount').textContent = questions.length - correctCount;
+
+            document.querySelector('.quiz-screen').classList.remove('active');
+            document.querySelector('.results-screen').classList.add('active');
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            quizActive = false;
+            document.querySelector('.results-screen').classList.remove('active');
+            document.querySelector('.start-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
